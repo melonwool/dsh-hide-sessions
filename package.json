@@ -1,0 +1,61 @@
+{
+  "name": "dsh-session-filter",
+  "version": "1.0.0",
+  "description": "Hide sidebar sessions by editable title rules (prefix, contains, equals, suffix, regex). Display-only; sessions stay in storage and keep running.",
+  "type": "module",
+  "license": "MIT",
+  "author": "melonwool",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/melonwool/dsh-session-filter.git"
+  },
+  "homepage": "https://github.com/melonwool/dsh-session-filter#readme",
+  "bugs": {
+    "url": "https://github.com/melonwool/dsh-session-filter/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "sidebar",
+    "session",
+    "filter",
+    "ui"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.1 <0.4.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

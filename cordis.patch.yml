@@ -1,0 +1,9 @@
+# dsh-session-filter bundle patch.
+#
+# The Host row owns the editable rule list (Config), persisted in the profile's
+# plugin config. Rules are empty by default; add them on the plugin's page in
+# the Plugins panel. The Web client half reads that config through the settings
+# bridge and filters only the session list the sidebar renders.
+- insert:
+    - id: session-filter
+      name: 'dsh-session-filter'
