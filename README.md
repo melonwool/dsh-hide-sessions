@@ -34,6 +34,8 @@ Rule modes:
 
 Rules match the session's durable title, which is the title the sidebar normally shows. Rows without a title (untitled / New Session) and blank rows are never matched; directory-name fallbacks are not used. Plain modes are case-insensitive and ignore surrounding whitespace; regex text is kept as written. Any enabled matching rule hides the session. Empty text is flagged and ignored; invalid regular expressions are flagged and not applied.
 
+A cold list row can lack a title while the session log already carries one (for example a fallback title). In that window the sidebar shows the row as untitled. The plugin remembers titles it has seen in this browser (localStorage, keyed by session id) and, when rules are active, asks the Host for a read-only projection refresh of title-less non-blank rows. Sessions whose title matches a rule are then hidden without opening them, and stay hidden after a refresh once their title has been learned.
+
 ## How it works
 
 The client plugin wraps the active `sidebar.workspaces` occupant with a lower-priority registration (the same composition pattern used by other DSH UI plugins), forwards every prop and injected face, and overrides only the `useSessions` standard hook it passes down. The returned session list snapshot has matching sessions removed from `ids` and `byId`; the host, session logs and running agents are not changed.

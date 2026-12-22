@@ -16,6 +16,7 @@ new Function(source)()
 assert.equal(definition.id, 'dsh-session-filter')
 const fakeReact = {
   createElement: () => null,
+  useEffect: () => {},
   useMemo: fn => fn(),
   useState: value => [value, () => {}],
   useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot(),
@@ -107,4 +108,18 @@ test('title-less rows, directory fallbacks and blank rows never match', () => {
 test('rows with durable titles match', () => {
   const rules = compileRules([{ match: 'prefix', value: 'Alpha', enabled: true }])
   assert.equal(sessionMatches(state.byId['alpha-1'], rules), true)
+})
+
+test('fallback titles cover title-less rows without matching blank rows', () => {
+  const rules = compileRules([{ match: 'prefix', value: 'Alpha', enabled: true }])
+  const untitled = { id: 'alpha-x', title: undefined, displayTitle: 'project workspace', blank: false }
+  assert.equal(sessionMatches(untitled, rules, 'Alpha release notes'), true)
+  assert.equal(sessionMatches(untitled, rules), false)
+  const blank = { id: 'blank', title: undefined, blank: true }
+  assert.equal(sessionMatches(blank, rules, 'Alpha release notes'), false)
+  const extra = { id: 'other', title: 'Other', displayTitle: 'Other', blank: false }
+  const list = { ids: ['alpha-x', 'other'], byId: { 'alpha-x': untitled, other: extra }, phase: 'ready', projectionsBySession: {} }
+  const filtered = filterListState(list, rules, id => (id === 'alpha-x' ? 'Alpha release notes' : undefined))
+  assert.deepEqual(filtered.ids, ['other'])
+  assert.equal(sessionLabel(untitled, 'Alpha release notes'), 'Alpha release notes')
 })

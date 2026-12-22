@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-filter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Hide sidebar sessions by editable title rules (prefix, contains, equals, suffix, regex). Display-only; sessions stay in storage and keep running.",
   "type": "module",
   "license": "MIT",

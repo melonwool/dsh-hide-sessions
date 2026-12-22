@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const { useMemo, useState, useSyncExternalStore } = React
+    const { useEffect, useMemo, useState, useSyncExternalStore } = React
 
     const PACKAGE = 'dsh-session-filter'
     const ENTRY_ID = 'session-filter'
@@ -170,25 +170,34 @@ window.__ModuleLoader__.load({
     function sessionTitles(session) {
       if (session === null || typeof session !== 'object') return []
       if (session.blank === true) return []
-      return typeof session.title === 'string' && session.title !== '' ? [session.title] : []
+      if (typeof session.title === 'string' && session.title !== '') return [session.title]
+      return []
     }
 
-    function sessionMatches(session, compiledRules) {
-      if (compiledRules.length === 0) return false
+    function sessionTitlesWithFallback(session, fallbackTitle) {
       const titles = sessionTitles(session)
+      if (titles.length > 0) return titles
+      if (session === null || typeof session !== 'object' || session.blank === true) return []
+      return typeof fallbackTitle === 'string' && fallbackTitle !== '' ? [fallbackTitle] : []
+    }
+
+    function sessionMatches(session, compiledRules, fallbackTitle) {
+      if (compiledRules.length === 0) return false
+      const titles = sessionTitlesWithFallback(session, fallbackTitle)
       if (titles.length === 0) return false
       return compiledRules.some(rule => titles.some(title => ruleMatches(title, rule)))
     }
 
     /** Return a new list state without the matching sessions; identity is kept when nothing matches. */
-    function filterListState(state, compiledRules) {
+    function filterListState(state, compiledRules, fallbackTitleOf) {
       if (compiledRules.length === 0 || state === null || typeof state !== 'object'
         || !Array.isArray(state.ids) || state.byId === null || typeof state.byId !== 'object') {
         return state
       }
       const hidden = new Set()
       for (const id of state.ids) {
-        if (sessionMatches(state.byId[id], compiledRules)) hidden.add(id)
+        const fallback = typeof fallbackTitleOf === 'function' ? fallbackTitleOf(id) : undefined
+        if (sessionMatches(state.byId[id], compiledRules, fallback)) hidden.add(id)
       }
       if (hidden.size === 0) return state
       const byId = {}
@@ -201,11 +210,72 @@ window.__ModuleLoader__.load({
       return { ...state, ids, byId }
     }
 
-    function sessionLabel(session) {
+    function sessionLabel(session, fallbackTitle) {
       if (session === null || typeof session !== 'object') return ''
       if (typeof session.title === 'string' && session.title !== '') return session.title
+      if (typeof fallbackTitle === 'string' && fallbackTitle !== '') return fallbackTitle
       if (typeof session.displayTitle === 'string' && session.displayTitle !== '') return session.displayTitle
       return typeof session.id === 'string' ? session.id : ''
+    }
+
+    /*
+     * Cold list rows can lack a title while the session log already carries a
+     * durable title (source: fallback). Opening the session materializes the
+     * title in the summary; on a later refresh the cold row may be title-less
+     * again. Keep titles seen in this browser and recover missing ones with a
+     * read-only projection request so rules can match without opening rows.
+     */
+    const TITLE_CACHE_KEY = 'dsh-session-filter.titles.v1'
+    const TITLE_CACHE_LIMIT = 1000
+    const PROJECTION_REQUEST_LIMIT = 50
+    const titleCache = new Map()
+    const projectionRequested = new Set()
+    try {
+      const storage = typeof window !== 'undefined' ? window.localStorage : undefined
+      const raw = storage && typeof storage.getItem === 'function' ? storage.getItem(TITLE_CACHE_KEY) : null
+      if (typeof raw === 'string' && raw !== '') {
+        const parsed = JSON.parse(raw)
+        if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          for (const [id, title] of Object.entries(parsed)) {
+            if (typeof id === 'string' && id !== '' && typeof title === 'string' && title !== '') {
+              titleCache.set(id, title)
+            }
+          }
+        }
+      }
+    } catch {
+      // storage unavailable or malformed: start with an empty cache
+    }
+    function persistTitleCache() {
+      try {
+        const storage = typeof window !== 'undefined' ? window.localStorage : undefined
+        if (storage && typeof storage.setItem === 'function') {
+          storage.setItem(TITLE_CACHE_KEY, JSON.stringify(Object.fromEntries(titleCache)))
+        }
+      } catch {
+        // storage unavailable: the in-memory cache still serves this page
+      }
+    }
+    function rememberTitle(id, title) {
+      if (typeof id !== 'string' || id === '' || typeof title !== 'string' || title === '') return
+      if (titleCache.get(id) === title) return
+      titleCache.delete(id)
+      titleCache.set(id, title)
+      while (titleCache.size > TITLE_CACHE_LIMIT) {
+        const oldest = titleCache.keys().next().value
+        titleCache.delete(oldest)
+      }
+      persistTitleCache()
+    }
+    function rememberTitlesFromState(state) {
+      if (state === null || typeof state !== 'object' || state.byId === null || typeof state.byId !== 'object') return
+      const ids = Array.isArray(state.ids) ? state.ids : Object.keys(state.byId)
+      for (const id of ids) {
+        const summary = state.byId[id]
+        if (summary && summary.blank !== true && typeof summary.title === 'string' && summary.title !== '') {
+          rememberTitle(id, summary.title)
+        }
+      }
     }
 
     /** Observable mount state of the sidebar wrapper, shown on the settings page. */
@@ -228,6 +298,10 @@ window.__ModuleLoader__.load({
     }
     function getSidebarStatus() {
       return sidebarStatus
+    }
+
+    function useNoSessionsList() {
+      return undefined
     }
 
     const STYLES = `
@@ -271,7 +345,7 @@ window.__ModuleLoader__.load({
      * every prop through unchanged except `useSessions`, which returns the list
      * with sessions matched by the current saved rules removed.
      */
-    function createOccupant(originalComponent, form) {
+    function createOccupant(originalComponent, form, sessionsService) {
       const subscribe = (listener) => form.subscribe(listener)
       const getSnapshot = () => form.getSnapshot()
 
@@ -284,6 +358,24 @@ window.__ModuleLoader__.load({
         const rulesKey = JSON.stringify(normalizeRules(rawRules))
         const compiled = useMemo(() => compileRules(rawRules), [rulesKey])
         const originalUseSessions = props.useSessions
+        const useRawSessions = typeof originalUseSessions === 'function' ? originalUseSessions : useNoSessionsList
+        const rawState = useRawSessions(s => s)
+        useEffect(() => {
+          if (rawState === null || rawState === undefined) return
+          rememberTitlesFromState(rawState)
+          if (compiled.length === 0 || projectionRequested.size >= PROJECTION_REQUEST_LIMIT) return
+          if (!sessionsService || typeof sessionsService.refreshProjections !== 'function') return
+          const ids = Array.isArray(rawState.ids) ? rawState.ids : []
+          for (const id of ids) {
+            if (projectionRequested.size >= PROJECTION_REQUEST_LIMIT) break
+            const summary = rawState.byId ? rawState.byId[id] : undefined
+            if (!summary || summary.blank === true) continue
+            if (typeof summary.title === 'string' && summary.title !== '') continue
+            if (titleCache.has(id) || projectionRequested.has(id)) continue
+            projectionRequested.add(id)
+            Promise.resolve(sessionsService.refreshProjections(id)).catch(() => {})
+          }
+        }, [rawState, compiled, sessionsService])
         const useFilteredSessions = useMemo(() => {
           if (typeof originalUseSessions !== 'function') return originalUseSessions
           if (compiled.length === 0) return originalUseSessions
@@ -293,7 +385,7 @@ window.__ModuleLoader__.load({
             return originalUseSessions((state) => {
               if (state !== lastState) {
                 lastState = state
-                lastFiltered = filterListState(state, compiled)
+                lastFiltered = filterListState(state, compiled, id => titleCache.get(id))
               }
               return typeof selector === 'function' ? selector(lastFiltered) : lastFiltered
             }, equal)
@@ -310,7 +402,7 @@ window.__ModuleLoader__.load({
      * Re-wraps when the winning occupant changes (plugin reload, disabling the
      * sidebar plugin, another wrapper arriving).
      */
-    function installSidebarWrap(ctx, form) {
+    function installSidebarWrap(ctx, form, sessionsService) {
       const ownComponents = new WeakSet()
       const warned = new WeakSet()
       let currentTarget = null
@@ -360,7 +452,7 @@ window.__ModuleLoader__.load({
         }
         if (target === currentTarget && disposeEntry !== null) return
         disposeCurrent()
-        const wrapper = createOccupant(target.component, form)
+        const wrapper = createOccupant(target.component, form, sessionsService)
         ownComponents.add(wrapper)
         const priorities = others.map(entry => (typeof entry.options?.priority === 'number' ? entry.options.priority : 0))
         const lowestPriority = Math.min(...priorities)
@@ -438,7 +530,7 @@ window.__ModuleLoader__.load({
             Array.isArray(workspacesState?.archivedSessionIds) ? workspacesState.archivedSessionIds : [],
           )
           return sessionsState.ids.filter(
-            id => !archived.has(id) && sessionMatches(sessionsState.byId[id], previewCompiled),
+            id => !archived.has(id) && sessionMatches(sessionsState.byId[id], previewCompiled, titleCache.get(id)),
           )
         }, [sessionsState, workspacesState, previewCompiled])
 
@@ -621,7 +713,9 @@ window.__ModuleLoader__.load({
                   : t('matchedCount', { n: matchedIds.length })),
             matchedIds.length > 0
               ? h('p', { className: 'dsh-sf-samples' }, t('matchedSamples', {
-                titles: matchedIds.slice(0, 5).map(id => sessionLabel(sessionsState.byId[id])).join(t('listSeparator')),
+                titles: matchedIds.slice(0, 5)
+                  .map(id => sessionLabel(sessionsState.byId[id], titleCache.get(id)))
+                  .join(t('listSeparator')),
               }))
               : null),
           h('details', { className: 'dsh-sf-help' },
@@ -642,7 +736,7 @@ window.__ModuleLoader__.load({
         locale: NS,
       }, ConfigPage))
 
-      ctx.slots.inject('sidebar.workspaces', () => installSidebarWrap(ctx, form))
+      ctx.slots.inject('sidebar.workspaces', () => installSidebarWrap(ctx, form, ctx.sessions))
     }
 
     return {
