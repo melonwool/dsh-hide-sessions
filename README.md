@@ -10,6 +10,19 @@ Hide sessions in the DeepSeek Harness (DSH) Web sidebar workspace list by editab
 - Rules persist in the profile's plugin configuration and apply live to every connected browser.
 - Display-only: sessions stay in storage, keep running, and remain available to other entry points; archive state, pins and schedules are untouched.
 
+## Requirements
+
+- DSH Web profile.
+- An enabled `sidebar.workspaces` occupant that declares no child slots. The supported occupant is [`dsh-better-workspace`](https://github.com/KannaKuron/dsh-better-workspace); it is declared as a peer dependency and must be installed and enabled in the same profile.
+- The shipped `WorkspaceBrowser` declares child slots, so it cannot be wrapped. Without a compatible occupant the filter stays inactive and the plugin page shows a warning.
+
+Installing this plugin does not enable `dsh-better-workspace` automatically. Install and enable it first:
+
+```sh
+dsh plugin --profile <profile> add dsh-better-workspace
+dsh plugin --profile <profile> add dsh-session-filter
+```
+
 ## Install
 
 From a local checkout or directory:
@@ -40,7 +53,7 @@ A cold list row can lack a title while the session log already carries one (for 
 
 The client plugin wraps the active `sidebar.workspaces` occupant with a lower-priority registration (the same composition pattern used by other DSH UI plugins), forwards every prop and injected face, and overrides only the `useSessions` standard hook it passes down. The returned session list snapshot has matching sessions removed from `ids` and `byId`; the host, session logs and running agents are not changed.
 
-The wrapper works with occupants that do not declare child slots on this seat — for example `dsh-better-workspace`. The shipped `WorkspaceBrowser` declares those child slots, so if a slot-declaring occupant is active the filter cannot attach; the settings page shows a warning and stays inactive rather than crashing the sidebar. Because the list snapshot is shared with the sidebar plugin, code in that plugin which expects every host session to have a summary (for example better-workspace's legacy group migration or title cache refresh) will not see hidden sessions.
+The wrapper works with occupants that do not declare child slots on this seat — currently `dsh-better-workspace`. The shipped `WorkspaceBrowser` declares those child slots, so if a slot-declaring occupant is active the filter cannot attach; the settings page shows a warning and stays inactive rather than crashing the sidebar. Because the list snapshot is shared with the sidebar plugin, code in that plugin which expects every host session to have a summary (for example better-workspace's legacy group migration or title cache refresh) will not see hidden sessions.
 
 ## Notes
 

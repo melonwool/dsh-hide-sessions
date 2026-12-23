@@ -62,7 +62,7 @@ window.__ModuleLoader__.load({
       matchedSamples: '匹配到的会话：{titles}',
       listSeparator: '、',
       conflict: '配置已在其他地方更新；保存当前修改会覆盖最新配置。',
-      sidebarIncompatible: '当前侧栏插件声明了子插槽，本插件无法在其外层挂载过滤；规则目前不会生效。',
+      sidebarIncompatible: '当前侧栏插件声明了子插槽，本插件无法在其外层挂载过滤；规则目前不会生效。请先安装并启用 dsh-better-workspace（或其他不声明子插槽的侧栏 occupant）。',
       sidebarAbsent: '未找到可挂载的侧栏会话列表；规则目前不会生效。',
       sidebarError: '挂载侧栏过滤失败；规则目前不会生效（详见浏览器控制台）。',
       helpTitle: '匹配说明',
@@ -108,7 +108,7 @@ window.__ModuleLoader__.load({
       matchedSamples: 'Matched sessions: {titles}',
       listSeparator: ', ',
       conflict: 'The configuration changed elsewhere; saving these edits will overwrite the latest configuration.',
-      sidebarIncompatible: 'The current sidebar plugin declares child slots, so this plugin cannot wrap it; the rules are not taking effect.',
+      sidebarIncompatible: 'The current sidebar plugin declares child slots, so this plugin cannot wrap it; the rules are not taking effect. Install and enable dsh-better-workspace (or another sidebar occupant without child slots).',
       sidebarAbsent: 'No sidebar session list is available to attach to; the rules are not taking effect.',
       sidebarError: 'Attaching the sidebar filter failed; the rules are not taking effect (see the browser console).',
       helpTitle: 'How matching works',
@@ -445,7 +445,7 @@ window.__ModuleLoader__.load({
             warned.add(target)
             console.warn(
               '[dsh-session-filter] the active sidebar.workspaces occupant declares child slots; '
-              + 'session filtering cannot wrap it and stays inactive for this occupant.',
+              + 'session filtering cannot wrap it and stays inactive. Install and enable dsh-better-workspace.',
             )
           }
           return

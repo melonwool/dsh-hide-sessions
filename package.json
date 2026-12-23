@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-filter",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Hide sidebar sessions by editable title rules (prefix, contains, equals, suffix, regex). Display-only; sessions stay in storage and keep running.",
   "type": "module",
   "license": "MIT",
@@ -40,6 +40,9 @@
   ],
   "engines": {
     "dsh": ">=0.3.0-rc.1 <0.4.0"
+  },
+  "peerDependencies": {
+    "dsh-better-workspace": ">=0.51.8"
   },
   "dsh": {
     "bundle": {
