@@ -1,5 +1,5 @@
 /**
- * dsh-session-filter — Web client half.
+ * dsh-hide-sessions — Web client half.
  *
  * Registers:
  *   - a `plugins.bundle.config` page (keyed by the bundle package name) where
@@ -11,20 +11,20 @@
  * data, archive state and running sessions are untouched.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-session-filter',
+  id: 'dsh-hide-sessions',
   factory(require) {
     const React = require('react')
     const h = React.createElement
     const { useEffect, useMemo, useState, useSyncExternalStore } = React
 
-    const PACKAGE = 'dsh-session-filter'
-    const ENTRY_ID = 'session-filter'
-    const NS = 'sessionFilter'
+    const PACKAGE = 'dsh-hide-sessions'
+    const ENTRY_ID = 'hide-sessions'
+    const NS = 'hideSessions'
     const MATCH_MODES = ['prefix', 'contains', 'equals', 'suffix', 'regex']
     const EMPTY_RULES = []
 
     const ZH = {
-      title: '会话显示过滤',
+      title: '隐藏会话',
       description: '按会话标题在侧边栏工作区隐藏会话（前缀 / 包含 / 完全等于 / 后缀 / 正则，不区分大小写）。只匹配带持久标题的会话，不影响“新会话”与未命名会话；不归档、不删除、不停止会话。',
       loading: '正在读取配置…',
       unavailable: '当前 profile 未提供该插件的配置命名空间，无法编辑规则。',
@@ -70,7 +70,7 @@ window.__ModuleLoader__.load({
     }
 
     const EN = {
-      title: 'Session visibility filter',
+      title: 'Hide sessions',
       description: 'Hide sessions in the sidebar workspace list by title rules (prefix, contains, equals, suffix, regex; case-insensitive). Only titled sessions match; the New Session and untitled rows are never hidden. Display only: no archiving, deletion, or stopping.',
       loading: 'Loading configuration…',
       unavailable: 'This profile does not expose a configuration namespace for the plugin, so its rules cannot be edited.',
@@ -225,7 +225,7 @@ window.__ModuleLoader__.load({
      * again. Keep titles seen in this browser and recover missing ones with a
      * read-only projection request so rules can match without opening rows.
      */
-    const TITLE_CACHE_KEY = 'dsh-session-filter.titles.v1'
+    const TITLE_CACHE_KEY = 'dsh-hide-sessions.titles.v1'
     const TITLE_CACHE_LIMIT = 1000
     const PROJECTION_REQUEST_LIMIT = 50
     const titleCache = new Map()
@@ -416,7 +416,7 @@ window.__ModuleLoader__.load({
           try {
             dispose()
           } catch (error) {
-            console.warn('[dsh-session-filter] failed to dispose the sidebar wrapper:', error)
+            console.warn('[dsh-hide-sessions] failed to dispose the sidebar wrapper:', error)
           }
         }
       }
@@ -444,7 +444,7 @@ window.__ModuleLoader__.load({
           if (!warned.has(target)) {
             warned.add(target)
             console.warn(
-              '[dsh-session-filter] the active sidebar.workspaces occupant declares child slots; '
+              '[dsh-hide-sessions] the active sidebar.workspaces occupant declares child slots; '
               + 'session filtering cannot wrap it and stays inactive. Install and enable dsh-better-workspace.',
             )
           }
@@ -459,7 +459,7 @@ window.__ModuleLoader__.load({
         const options = {
           name: 'sidebar.workspaces',
           priority: lowestPriority - 1,
-          registrant: 'dsh-session-filter',
+          registrant: 'dsh-hide-sessions',
         }
         if (target.locale !== undefined) options.locale = target.locale
         if (target.store !== undefined) options.store = target.store
@@ -480,7 +480,7 @@ window.__ModuleLoader__.load({
         try {
           sync()
         } catch (error) {
-          console.warn('[dsh-session-filter] sidebar wrapper sync failed:', error)
+          console.warn('[dsh-hide-sessions] sidebar wrapper sync failed:', error)
         }
       }
 
@@ -725,7 +725,7 @@ window.__ModuleLoader__.load({
     }
 
     function apply(ctx) {
-      ctx.effect(() => ctx.locale.register(NS, { zh: ZH, en: EN }), 'dsh-session-filter: locale')
+      ctx.effect(() => ctx.locale.register(NS, { zh: ZH, en: EN }), 'dsh-hide-sessions: locale')
       const form = ctx.configForms.get(ENTRY_ID)
       const fallbackT = ctx.locale.bind(NS)
 

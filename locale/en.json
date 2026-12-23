@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Session visibility filter",
-    "description": "Hides sessions in the sidebar workspace list with editable title rules (prefix, contains, equals, suffix, regex). Display only: no archiving, deletion, or stopping."
+    "title": "Hide sessions",
+    "description": "Hide sessions in the sidebar workspace list with editable title rules (prefix, contains, equals, suffix, regex). Display only: no archiving, deletion, or stopping."
   }
 }

@@ -1,4 +1,4 @@
-# dsh-session-filter
+# dsh-hide-sessions
 
 Hide sessions in the DeepSeek Harness (DSH) Web sidebar workspace list by editable title rules.
 
@@ -20,7 +20,7 @@ Installing this plugin does not enable `dsh-better-workspace` automatically. Ins
 
 ```sh
 dsh plugin --profile <profile> add dsh-better-workspace
-dsh plugin --profile <profile> add dsh-session-filter
+dsh plugin --profile <profile> add dsh-hide-sessions
 ```
 
 ## Install
@@ -28,14 +28,14 @@ dsh plugin --profile <profile> add dsh-session-filter
 From a local checkout or directory:
 
 ```sh
-dsh plugin --profile <profile> add /absolute/path/to/dsh-session-filter
+dsh plugin --profile <profile> add /absolute/path/to/dsh-hide-sessions
 ```
 
 Or install from the repository URL through **Plugins → Add plugin**. Requires DSH `>= 0.3.0-rc.1` (tested on `0.3.0-rc.2`).
 
 ## Configure
 
-Open the **Plugins** panel, select **dsh-session-filter**, and edit the rule list in the **会话显示过滤 / Session visibility filter** card. The plugin ships with no rules; add your own, then click **Save**.
+Open the **Plugins** panel, select **dsh-hide-sessions**, and edit the rule list in the **隐藏会话 / Hide sessions** card. The plugin ships with no rules; add your own, then click **Save**.
 
 Rule modes:
 
@@ -57,6 +57,7 @@ The wrapper works with occupants that do not declare child slots on this seat �
 
 ## Notes
 
+- Renamed from `dsh-session-filter` 1.x. The new package is `dsh-hide-sessions`; the Host row id and configuration key changed from `session-filter` to `hide-sessions`, so existing rule lists need to be re-entered or migrated in the profile configuration.
 - The Host row loads in any profile that enables the bundle; the client half is `platform: web`, so filtering and the settings page exist only in the Web client.
 - Content-search results produced by a sidebar plugin's own search path are not re-filtered here; the normal workspace list and title search follow the wrapped list hook.
 - No telemetry, network requests, credentials or build scripts.

@@ -1,5 +1,5 @@
 /**
- * dsh-session-filter — Host half.
+ * dsh-hide-sessions — Host half.
  *
  * The Host half exists so the plugin row has a valid Node entry and so the
  * editable rule list is validated and exposed as profile configuration
@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { realpathSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-export const name = 'dsh-session-filter'
+export const name = 'dsh-hide-sessions'
 
 /** The rule list starts empty; users add their own rules on the settings page. */
 const DEFAULT_RULES = []
@@ -82,7 +82,7 @@ async function loadSchemastery() {
 const Schema = await loadSchemastery()
 if (Schema === null) {
   console.warn(
-    '[dsh-session-filter] @deepseek-ai/schemastery is not resolvable here; the rule list has no Host schema '
+    '[dsh-hide-sessions] @deepseek-ai/schemastery is not resolvable here; the rule list has no Host schema '
     + 'and its settings form is unavailable.',
   )
 }

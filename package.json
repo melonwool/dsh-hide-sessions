@@ -1,17 +1,17 @@
 {
-  "name": "dsh-session-filter",
-  "version": "1.0.2",
+  "name": "dsh-hide-sessions",
+  "version": "2.0.0",
   "description": "Hide sidebar sessions by editable title rules (prefix, contains, equals, suffix, regex). Display-only; sessions stay in storage and keep running.",
   "type": "module",
   "license": "MIT",
   "author": "melonwool",
   "repository": {
     "type": "git",
-    "url": "https://github.com/melonwool/dsh-session-filter.git"
+    "url": "https://github.com/melonwool/dsh-hide-sessions.git"
   },
-  "homepage": "https://github.com/melonwool/dsh-session-filter#readme",
+  "homepage": "https://github.com/melonwool/dsh-hide-sessions#readme",
   "bugs": {
-    "url": "https://github.com/melonwool/dsh-session-filter/issues"
+    "url": "https://github.com/melonwool/dsh-hide-sessions/issues"
   },
   "keywords": [
     "dsh",
@@ -19,6 +19,7 @@
     "deepseek-harness",
     "sidebar",
     "session",
+    "hide",
     "filter",
     "ui"
   ],

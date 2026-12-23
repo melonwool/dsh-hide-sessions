@@ -18,7 +18,7 @@ if (profileDir === undefined) {
   }
 
   test('host plugin exports a Config schema with an empty default rule list', () => {
-    assert.equal(name, 'dsh-session-filter')
+    assert.equal(name, 'dsh-hide-sessions')
     assert.notEqual(Config, undefined)
     const resolved = plain(Config({}))
     assert.deepEqual(resolved.rules, [])

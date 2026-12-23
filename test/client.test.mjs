@@ -13,7 +13,7 @@ globalThis.window = {
 }
 new Function(source)()
 
-assert.equal(definition.id, 'dsh-session-filter')
+assert.equal(definition.id, 'dsh-hide-sessions')
 const fakeReact = {
   createElement: () => null,
   useEffect: () => {},
